@@ -25,8 +25,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.delcom.pam_proyek1_ifs23016.R
 import org.delcom.pam_proyek1_ifs23016.helper.ConstHelper
@@ -42,38 +40,32 @@ fun AuthLoginScreen(
     snackbarHost: SnackbarHostState,
     authViewModel: AuthViewModel,
 ) {
-    var isProcessLogin by remember { mutableStateOf(false) }
     val uiStateAuth by authViewModel.uiState.collectAsState()
+    val scope = rememberCoroutineScope()
 
     val onLogin: (username: String, password: String) -> Unit = { username, password ->
-        if (!isProcessLogin) {
+        // Cegah klik ganda jika sedang loading
+        if (uiStateAuth.auth !is AuthUIState.Loading) {
             if (username.isEmpty() || password.isEmpty()) {
-                CoroutineScope(Dispatchers.Main).launch {
+                scope.launch {
                     SuspendHelper.showSnackBar(snackbarHost, SuspendHelper.SnackBarType.ERROR, "Data tidak boleh kosong")
                 }
             } else {
-                isProcessLogin = true
                 authViewModel.login(username, password)
             }
         }
     }
 
+    // Hanya menangani pesan error di sini. Navigasi sukses ditangani oleh UIApp.
     LaunchedEffect(uiStateAuth.auth) {
         val auth = uiStateAuth.auth
-        if (auth is AuthUIState.Success) {
-            isProcessLogin = false
-            navController.navigate(ConstHelper.RouteNames.Home.path) {
-                popUpTo(0) { inclusive = true }
-            }
-        } else if (auth is AuthUIState.Error) {
-            // PERBAIKAN: isProcessLogin langsung diset false agar spinner hilang
-            isProcessLogin = false
+        if (auth is AuthUIState.Error) {
             SuspendHelper.showSnackBar(snackbarHost, SuspendHelper.SnackBarType.ERROR, auth.message)
         }
     }
 
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-        if (isProcessLogin) {
+        if (uiStateAuth.auth is AuthUIState.Loading) {
             LoadingUI()
         } else {
             AuthLoginUI(navController = navController, onLogin = onLogin)

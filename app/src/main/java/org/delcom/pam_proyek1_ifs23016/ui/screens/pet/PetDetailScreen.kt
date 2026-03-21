@@ -146,7 +146,7 @@ fun PetDetailUI(
             IconButton(onClick = onBack, modifier = Modifier.padding(16.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.2f))) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White)
             }
-            
+
             if (isOwner) {
                 IconButton(
                     onClick = onEdit,
@@ -155,19 +155,19 @@ fun PetDetailUI(
                     Icon(Icons.Default.Edit, null, tint = Color.White)
                 }
             }
-            
+
             Row(
                 modifier = Modifier.align(Alignment.BottomCenter).offset(y = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 ActionBtn(Icons.Default.Phone, Color(0xFF4CAF50))
                 ActionBtn(Icons.Default.Email, Color(0xFFFFEB3B))
-                
+
                 if (isOwner) {
                     ActionBtn(Icons.Default.Image, Color(0xFFFF9800), onClick = onUploadPhoto)
                     ActionBtn(Icons.Default.EditNote, Color(0xFF2196F3), onClick = onEdit)
                 }
-                
+
                 ActionBtn(Icons.Default.Share, Color(0xFF1B4965))
             }
         }
@@ -177,7 +177,7 @@ fun PetDetailUI(
         Column(modifier = Modifier.padding(horizontal = 24.dp)) {
             Text(pet.title ?: "", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1B4965))
             Text(pet.breed ?: "", fontSize = 16.sp, color = Color.Gray)
-            
+
             Spacer(modifier = Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DetailChip("Age", pet.age ?: "", Color(0xFFEDF2FB))

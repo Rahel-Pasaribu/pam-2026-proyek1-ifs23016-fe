@@ -1,6 +1,7 @@
 package org.delcom.pam_proyek1_ifs23016.ui.screens.pet
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -26,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import org.delcom.pam_proyek1_ifs23016.R
 import org.delcom.pam_proyek1_ifs23016.helper.*
 import org.delcom.pam_proyek1_ifs23016.helper.SuspendHelper.SnackBarType
 import org.delcom.pam_proyek1_ifs23016.network.pet.data.ResponsePetData
@@ -85,7 +87,13 @@ fun PetAddScreen(
                 val petId = state.data
                 if (petId != null && selectedImageUri != null) {
                     val multipart = ToolsHelper.uriToMultipart(context, selectedImageUri!!, "cover")
-                    petViewModel.putPetCover(authToken.value!!, petId, multipart)
+                    if (multipart != null) {
+                        petViewModel.putPetCover(authToken.value!!, petId, multipart)
+                    } else {
+                        SuspendHelper.showSnackBar(snackbarHost, SnackBarType.SUCCESS, state.message)
+                        RouteHelper.to(navController, ConstHelper.RouteNames.Pets.path, true)
+                        isLoading = false
+                    }
                 } else {
                     SuspendHelper.showSnackBar(snackbarHost, SnackBarType.SUCCESS, state.message)
                     RouteHelper.to(navController, ConstHelper.RouteNames.Pets.path, true)
@@ -146,7 +154,7 @@ fun PetAddUI(
 
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
+        contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         selectedImageUri = uri
     }
@@ -162,7 +170,7 @@ fun PetAddUI(
                 .height(200.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable { launcher.launch("image/*") },
+                .clickable { launcher.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             contentAlignment = Alignment.Center
         ) {
             if (selectedImageUri != null) {

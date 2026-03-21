@@ -9,6 +9,8 @@ plugins {
 
 android {
     namespace = "org.delcom.pam_proyek1_ifs23016"
+    
+
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -24,6 +26,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // Kembali ke https karena server terbukti melayani di port tersebut
         buildConfigField("String", "BASE_URL", "\"https://pam-2026-proyek1-ifs23016-be.rahel.fun:8080/\"")
     }
 

@@ -139,7 +139,11 @@ class PetViewModel @Inject constructor(
 
     fun getPetById(authToken: String, petId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(pet = PetUIState.Loading) }
+            // Hindari Loading state jika data sudah ada untuk mencegah flicker
+            val currentState = _uiState.value.pet
+            if (currentState !is PetUIState.Success) {
+                _uiState.update { it.copy(pet = PetUIState.Loading) }
+            }
             try {
                 val response = repository.getPetById(authToken, petId)
                 if (response.status == "success") {
@@ -180,7 +184,21 @@ class PetViewModel @Inject constructor(
             try {
                 val response = repository.putPetCover(authToken, petId, file)
                 if (response.status == "success") {
-                    _uiState.update { it.copy(petChangeCover = PetActionUIState.Success(response.message)) }
+                    val newCover = response.data
+                    // Optimasi: Update state pet secara lokal agar gambar langsung berubah di UI
+                    _uiState.update { current ->
+                        val updatedPetState = if (newCover != null) {
+                            val currentPet = (current.pet as? PetUIState.Success)?.data
+                            if (currentPet != null && currentPet.id == petId) {
+                                PetUIState.Success(currentPet.copy(cover = newCover))
+                            } else current.pet
+                        } else current.pet
+
+                        current.copy(
+                            pet = updatedPetState,
+                            petChangeCover = PetActionUIState.Success(response.message, newCover)
+                        )
+                    }
                 } else {
                     _uiState.update { it.copy(petChangeCover = PetActionUIState.Error(response.message)) }
                 }

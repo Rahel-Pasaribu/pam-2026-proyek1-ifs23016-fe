@@ -3,6 +3,7 @@ package org.delcom.pam_proyek1_ifs23016.helper
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -38,18 +39,23 @@ object SuspendHelper {
         return try {
             apiCall()
         } catch (e: HttpException) {
-            val errorResponse = e.response()?.errorBody()?.string()
-            val jsonError = Gson().fromJson(errorResponse, ResponseMessage::class.java)
-
-            ResponseMessage(
-                status = "error",
-                message = jsonError?.message ?: "Server error"
-            )
+            val errorBody = e.response()?.errorBody()?.string()
+            try {
+                // Gunakan TypeToken agar Gson mengenali struktur generic ResponseMessage
+                val type = object : TypeToken<ResponseMessage<Any?>>() {}.type
+                val jsonError: ResponseMessage<Any?>? = Gson().fromJson(errorBody, type)
+                ResponseMessage(
+                    status = jsonError?.status ?: "error",
+                    message = jsonError?.message ?: "Server error"
+                )
+            } catch (ex: Exception) {
+                ResponseMessage(status = "error", message = "Terjadi kesalahan pada server")
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             ResponseMessage(
                 status = "error",
-                message = e.message ?: "Unknown error"
+                message = "Gagal terhubung ke server: ${e.localizedMessage}"
             )
         }
     }

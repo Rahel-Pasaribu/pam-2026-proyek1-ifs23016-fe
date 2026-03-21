@@ -36,7 +36,6 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(loggingInterceptor: HttpLoggingInterceptor): OkHttpClient {
         return try {
-            // Membuat trust manager yang tidak memvalidasi rantai sertifikat
             val trustAllCerts = arrayOf<TrustManager>(
                 object : X509TrustManager {
                     override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
@@ -45,18 +44,18 @@ object NetworkModule {
                 }
             )
 
-            // Menginstal trust manager yang baru saja dibuat
-            val sslContext = SSLContext.getInstance("SSL")
+            // Menggunakan TLS agar lebih kompatibel dengan server modern meskipun cert bermasalah
+            val sslContext = SSLContext.getInstance("TLS")
             sslContext.init(null, trustAllCerts, SecureRandom())
             val sslSocketFactory = sslContext.socketFactory
 
             OkHttpClient.Builder()
                 .addInterceptor(loggingInterceptor)
                 .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
-                .hostnameVerifier { _, _ -> true } // Mengabaikan verifikasi hostname
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .writeTimeout(15, TimeUnit.SECONDS)
+                .hostnameVerifier { _, _ -> true } // Mengabaikan ketidakcocokan hostname
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .writeTimeout(30, TimeUnit.SECONDS)
                 .build()
         } catch (e: Exception) {
             throw RuntimeException(e)

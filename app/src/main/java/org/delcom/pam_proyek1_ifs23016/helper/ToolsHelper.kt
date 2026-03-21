@@ -11,12 +11,13 @@ import org.delcom.pam_proyek1_ifs23016.BuildConfig
 import java.io.File
 
 object ToolsHelper {
+    // PERBAIKAN: Pastikan path sesuai dengan API (biasanya /pets/{id}/cover)
     fun getPetImage(petId: String, t: String = "0"): String{
-        return "${BuildConfig.BASE_URL}images/pets/${petId}?t=${t}"
+        return "${BuildConfig.BASE_URL}pets/${petId}/cover?t=${t}"
     }
 
     fun getUserImage(userId: String, t: String = "0"): String{
-        return "${BuildConfig.BASE_URL}images/users/${userId}?t=${t}"
+        return "${BuildConfig.BASE_URL}users/me/photo?t=${t}"
     }
 
     fun String.toRequestBodyText(): RequestBody {
